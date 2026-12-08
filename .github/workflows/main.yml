@@ -5,13 +5,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
       - name: Build Prayano APK and AAB
         run: |
           mkdir -p app/src/main/java/com/prayano/app
@@ -32,7 +29,6 @@ jobs:
           }
           dependencies {
               implementation("androidx.core:core-ktx:1.12.0")
-              implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.7.0")
               implementation("androidx.activity:activity-compose:1.8.2")
               implementation(platform("androidx.compose:compose-bom:2024.02.00"))
               implementation("androidx.compose.ui:ui")
@@ -45,8 +41,7 @@ jobs:
           <manifest xmlns:android="http://android.com">
               <uses-permission android:name="android.permission.INTERNET" />
               <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-              <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-              <application android:allowBackup="true" android:label="Prayano" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+              <application android:label="Prayano" android:theme="@android:style/Theme.Material.Light.NoActionBar">
                   <activity android:name=".MainActivity" android:exported="true">
                       <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
                   </activity>
@@ -72,10 +67,8 @@ jobs:
           import org.osmdroid.tileprovider.tilesource.TileSourceFactory
           import org.osmdroid.util.GeoPoint
           import org.osmdroid.views.MapView
-
           val PrayanoGreen = Color(0xFF00C853)
           val DarkGreen = Color(0xFF1B5E20)
-
           class MainActivity : ComponentActivity() {
               override fun onCreate(savedInstanceState: Bundle?) {
                   super.onCreate(savedInstanceState)
@@ -83,12 +76,11 @@ jobs:
                   setContent { MaterialTheme { PrayanoApp() } }
               }
           }
-
           @Composable
           fun PrayanoApp() {
               var screen by remember { mutableStateOf("login") }
               var phone by remember { mutableStateOf("") }
-              var selectedRide by remember { mutableStateOf("Bike") }
+              var ride by remember { mutableStateOf("Bike") }
               when (screen) {
                   "login" -> Column(Modifier.fillMaxSize().background(PrayanoGreen).padding(24.dp), Arrangement.Center, Alignment.CenterHorizontally) {
                       Text("PRAYANO", fontSize = 36.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
@@ -103,7 +95,7 @@ jobs:
                       Card(Modifier.fillMaxWidth().padding(16.dp).align(Alignment.TopCenter), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                           Column(Modifier.padding(16.dp)) {
                               Text("Pickup: Benz Circle, Vijayawada", fontWeight = FontWeight.Bold, color = DarkGreen)
-                              Divider(Modifier.padding(vertical = 8.dp))
+                              HorizontalDivider(Modifier.padding(vertical = 8.dp))
                               Text("Drop: PVP Square Mall, MG Road", fontWeight = FontWeight.Bold)
                           }
                       }
@@ -111,14 +103,14 @@ jobs:
                           Column(Modifier.padding(20.dp)) {
                               Text("Choose your Prayano Ride", fontWeight = FontWeight.Bold, fontSize = 18.sp)
                               Spacer(Modifier.height(12.dp))
-                              listOf(Triple("Bike", "₹45", "3 mins"), Triple("Auto", "₹85", "5 mins"), Triple("Cab", "₹150", "7 mins")).forEach { (name, price, eta) ->
-                                  Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).border(2.dp, if (selectedRide == name) PrayanoGreen else Color.LightGray, RoundedCornerShape(12.dp)).clickable { selectedRide = name }.padding(14.dp), Arrangement.SpaceBetween) {
-                                      Text("$name ($eta)", fontWeight = FontWeight.Bold)
-                                      Text(price, fontWeight = FontWeight.ExtraBold, color = DarkGreen)
+                              listOf(Triple("Bike", "₹45", "3 mins"), Triple("Auto", "₹85", "5 mins"), Triple("Cab", "₹150", "7 mins")).forEach { (n, p, e) ->
+                                  Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).border(2.dp, if (ride == n) PrayanoGreen else Color.LightGray, RoundedCornerShape(12.dp)).clickable { ride = n }.padding(14.dp), Arrangement.SpaceBetween) {
+                                      Text("$n ($e)", fontWeight = FontWeight.Bold)
+                                      Text(p, fontWeight = FontWeight.ExtraBold, color = DarkGreen)
                                   }
                               }
                               Spacer(Modifier.height(16.dp))
-                              Button(onClick = { screen = "tracking" }, colors = ButtonDefaults.buttonColors(containerColor = PrayanoGreen), modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(12.dp)) { Text("Book Prayano $selectedRide", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White) }
+                              Button(onClick = { screen = "tracking" }, colors = ButtonDefaults.buttonColors(containerColor = PrayanoGreen), modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(12.dp)) { Text("Book Prayano $ride", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White) }
                           }
                       }
                   }
@@ -139,9 +131,13 @@ jobs:
               }
           }
           EOF
-          gradle wrapper --gradle-version 8.5
-          chmod +x gradlew
-          ./gradlew assembleDebug bundleRelease
-      - name: Upload Prayano APK
-        uses: actions/upload-artifact@v4
-        
+          gradle wrapper --gradle-version 8.5 && chmod +x gradlew && ./gradlew assembleDebug bundleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Prayano-Mobile-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Prayano-PlayStore-AAB
+          path: app/build/outputs/bundle/release/app-release.aab
+          
