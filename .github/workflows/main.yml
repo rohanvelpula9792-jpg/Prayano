@@ -59,6 +59,7 @@ jobs:
           }
           EOF
           cat << 'EOF' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://android.com">
             <uses-permission android:name="android.permission.INTERNET"/>
             <application android:label="Prayano" android:theme="@android:style/Theme.Material.Light.NoActionBar">
