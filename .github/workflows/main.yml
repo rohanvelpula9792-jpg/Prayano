@@ -78,66 +78,53 @@ jobs:
           }
           @Composable
           fun PrayanoApp() {
-              var screen by remember { mutableStateOf("login") }
-              var phone by remember { mutableStateOf("") }
-              var ride by remember { mutableStateOf("Bike") }
-              when (screen) {
-                  "login" -> Column(Modifier.fillMaxSize().background(PrayanoGreen).padding(24.dp), Arrangement.Center, Alignment.CenterHorizontally) {
-                      Text("PRAYANO", fontSize = 36.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
-                      Text("Your Everyday Green Ride", fontSize = 16.sp, color = Color.White)
-                      Spacer(Modifier.height(32.dp))
-                      OutlinedTextField(value = phone, onValueChange = { phone = it }, placeholder = { Text("Enter Mobile Number") }, modifier = Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(12.dp)))
-                      Spacer(Modifier.height(16.dp))
-                      Button(onClick = { screen = "home" }, colors = ButtonDefaults.buttonColors(containerColor = DarkGreen), modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(12.dp)) { Text("Continue to Ride", fontSize = 18.sp, color = Color.White) }
-                  }
-                  "home" -> Box(Modifier.fillMaxSize()) {
-                      AndroidView(factory = { ctx -> MapView(ctx).apply { setTileSource(TileSourceFactory.MAPNIK); setMultiTouchControls(true); controller.setZoom(15.0); controller.setCenter(GeoPoint(16.5062, 80.6480)) } }, modifier = Modifier.fillMaxSize())
-                      Card(Modifier.fillMaxWidth().padding(16.dp).align(Alignment.TopCenter), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                          Column(Modifier.padding(16.dp)) {
-                              Text("Pickup: Benz Circle, Vijayawada", fontWeight = FontWeight.Bold, color = DarkGreen)
-                              HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                              Text("Drop: PVP Square Mall, MG Road", fontWeight = FontWeight.Bold)
-                          }
+              var role by remember { mutableStateOf("select") }
+              var rideStatus by remember { mutableStateOf("idle") }
+              var selectedRide by remember { mutableStateOf("Bike") }
+              Column(Modifier.fillMaxSize()) {
+                  Row(Modifier.fillMaxWidth().background(DarkGreen).padding(12.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                      Text("PRAYANO", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
+                      Row {
+                          Button(onClick = { role = "customer" }, colors = ButtonDefaults.buttonColors(containerColor = if (role == "customer") PrayanoGreen else Color.Gray), contentPadding = PaddingValues(horizontal = 10.dp)) { Text("Customer", fontSize = 12.sp) }
+                          Spacer(Modifier.width(6.dp))
+                          Button(onClick = { role = "driver" }, colors = ButtonDefaults.buttonColors(containerColor = if (role == "driver") PrayanoGreen else Color.Gray), contentPadding = PaddingValues(horizontal = 10.dp)) { Text("Driver", fontSize = 12.sp) }
                       }
-                      Card(Modifier.fillMaxWidth().align(Alignment.BottomCenter), shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                          Column(Modifier.padding(20.dp)) {
-                              Text("Choose your Prayano Ride", fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                              Spacer(Modifier.height(12.dp))
-                              listOf(Triple("Bike", "₹45", "3 mins"), Triple("Auto", "₹85", "5 mins"), Triple("Cab", "₹150", "7 mins")).forEach { (n, p, e) ->
-                                  Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).border(2.dp, if (ride == n) PrayanoGreen else Color.LightGray, RoundedCornerShape(12.dp)).clickable { ride = n }.padding(14.dp), Arrangement.SpaceBetween) {
-                                      Text("$n ($e)", fontWeight = FontWeight.Bold)
-                                      Text(p, fontWeight = FontWeight.ExtraBold, color = DarkGreen)
+                  }
+                  if (role == "select") {
+                      Column(Modifier.fillMaxSize().background(PrayanoGreen).padding(24.dp), Arrangement.Center, Alignment.CenterHorizontally) {
+                          Text("Welcome to Prayano", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                          Spacer(Modifier.height(24.dp))
+                          Button(onClick = { role = "customer" }, colors = ButtonDefaults.buttonColors(containerColor = Color.White), modifier = Modifier.fillMaxWidth().height(54.dp)) { Text("Book a Ride (Customer)", color = DarkGreen, fontWeight = FontWeight.Bold, fontSize = 16.sp) }
+                          Spacer(Modifier.height(16.dp))
+                          Button(onClick = { role = "driver" }, colors = ButtonDefaults.buttonColors(containerColor = DarkGreen), modifier = Modifier.fillMaxWidth().height(54.dp)) { Text("Drive & Earn (Captain)", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp) }
+                      }
+                  } else if (role == "customer") {
+                      Box(Modifier.fillMaxSize()) {
+                          AndroidView(factory = { ctx -> MapView(ctx).apply { setTileSource(TileSourceFactory.MAPNIK); setMultiTouchControls(true); controller.setZoom(15.0); controller.setCenter(GeoPoint(16.5062, 80.6480)) } }, modifier = Modifier.fillMaxSize())
+                          Card(Modifier.fillMaxWidth().align(Alignment.BottomCenter), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                              Column(Modifier.padding(16.dp)) {
+                                  if (rideStatus == "idle") {
+                                      Text("Benz Circle ➔ PVP Square Mall", fontWeight = FontWeight.Bold, color = DarkGreen)
+                                      Spacer(Modifier.height(8.dp))
+                                      listOf(Triple("Bike", "₹45", "3m"), Triple("Auto", "₹85", "5m"), Triple("Cab", "₹150", "7m")).forEach { (n, p, e) ->
+                                          Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).border(2.dp, if (selectedRide == n) PrayanoGreen else Color.LightGray, RoundedCornerShape(8.dp)).clickable { selectedRide = n }.padding(10.dp), Arrangement.SpaceBetween) {
+                                              Text("$n ($e)", fontWeight = FontWeight.Bold); Text(p, color = DarkGreen, fontWeight = FontWeight.Bold)
+                                          }
+                                      }
+                                      Spacer(Modifier.height(10.dp))
+                                      Button(onClick = { rideStatus = "requested" }, colors = ButtonDefaults.buttonColors(containerColor = PrayanoGreen), modifier = Modifier.fillMaxWidth().height(48.dp)) { Text("Book Prayano $selectedRide", color = Color.White, fontWeight = FontWeight.Bold) }
+                                  } else if (rideStatus == "requested") {
+                                      Text("Searching for Captain... (Switch to Driver tab above to Accept!)", fontWeight = FontWeight.Bold, color = DarkGreen)
+                                      Spacer(Modifier.height(8.dp))
+                                      Button(onClick = { rideStatus = "idle" }, colors = ButtonDefaults.buttonColors(containerColor = Color.Red), modifier = Modifier.fillMaxWidth()) { Text("Cancel Request", color = Color.White) }
+                                  } else {
+                                      Text("Captain Accepted! Ramesh (AP 16 DB 4589)", fontWeight = FontWeight.Bold, color = DarkGreen, fontSize = 16.sp)
+                                      Text("OTP PIN: 4829", fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
+                                      Spacer(Modifier.height(8.dp))
+                                      Button(onClick = { rideStatus = "idle" }, colors = ButtonDefaults.buttonColors(containerColor = DarkGreen), modifier = Modifier.fillMaxWidth()) { Text("Complete Ride", color = Color.White) }
                                   }
                               }
-                              Spacer(Modifier.height(16.dp))
-                              Button(onClick = { screen = "tracking" }, colors = ButtonDefaults.buttonColors(containerColor = PrayanoGreen), modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(12.dp)) { Text("Book Prayano $ride", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White) }
                           }
                       }
-                  }
-                  "tracking" -> Column(Modifier.fillMaxSize().background(Color.White).padding(24.dp), Arrangement.Center, Alignment.CenterHorizontally) {
-                      Text("Captain Arriving Soon!", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = DarkGreen)
-                      Spacer(Modifier.height(16.dp))
-                      Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = PrayanoGreen.copy(alpha = 0.1f))) {
-                          Column(Modifier.padding(20.dp)) {
-                              Text("Captain: Ramesh Kumar (4.9 ★)", fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                              Text("Vehicle: AP 16 DB 4589 (Hero Splendor)", fontSize = 15.sp)
-                              Spacer(Modifier.height(12.dp))
-                              Text("START RIDE PIN: 4829", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = DarkGreen)
-                          }
-                      }
-                      Spacer(Modifier.height(24.dp))
-                      Button(onClick = { screen = "home" }, colors = ButtonDefaults.buttonColors(containerColor = Color.Red), modifier = Modifier.fillMaxWidth().height(50.dp)) { Text("Cancel / Complete Ride", color = Color.White) }
-                  }
-              }
-          }
-          EOF
-          gradle wrapper --gradle-version 8.5 && chmod +x gradlew && ./gradlew assembleDebug bundleRelease
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Prayano-Mobile-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Prayano-PlayStore-AAB
-          path: app/build/outputs/bundle/release/app-release.aab
-          
+                  } else {
+                      Column(Modifier.fillMaxSize().padding(20.dp), Arrangement.Center, Alignment.CenterHorizontally) {
