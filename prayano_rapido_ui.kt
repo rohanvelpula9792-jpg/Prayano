@@ -19,10 +19,10 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Unpack & Force New Rapido UI
+      - name: Unpack & Overwrite Exact MainActivity
         run: |
           python3 -c '
-          import glob, os, re, shutil
+          import glob, os, re
 
           files = glob.glob("prayano-android-kotlin-compos*")
           if files:
@@ -45,12 +45,27 @@ jobs:
                   with open(filepath, "w", encoding="utf-8") as out:
                       out.write(file_content)
 
-          for old_file in glob.glob("app/src/main/java/**/*.kt", recursive=True):
-              os.remove(old_file)
+          rapido_files = glob.glob("*rapido*")
+          if not rapido_files:
+              raise Exception("prayano_rapido_ui.kt not found!")
 
-          os.makedirs("app/src/main/java/com/prayano/app", exist_ok=True)
-          shutil.copy("prayano_rapido_ui.kt", "app/src/main/java/com/prayano/app/MainActivity.kt")
-          print("Replaced with new Rapido UI!")
+          with open(rapido_files[0], "r", encoding="utf-8") as rf:
+              new_ui_code = rf.read()
+
+          main_activities = glob.glob("app/src/main/java/**/MainActivity.kt", recursive=True)
+          if not main_activities:
+              raise Exception("Target MainActivity.kt not found!")
+
+          for target in main_activities:
+              with open(target, "r", encoding="utf-8") as tf:
+                  old_code = tf.read()
+              pkg_match = re.search(r"^(package\s+[^\n]+)", old_code, re.MULTILINE)
+              orig_pkg = pkg_match.group(1) if pkg_match else "package com.prayano.app"
+
+              updated_code = re.sub(r"^package\s+[^\n]+", orig_pkg, new_ui_code, count=1, flags=re.MULTILINE)
+              with open(target, "w", encoding="utf-8") as out:
+                  out.write(updated_code)
+              print(f"Successfully overwrote: {target} with {orig_pkg}")
           '
 
       - name: Generate Gradle Wrapper
