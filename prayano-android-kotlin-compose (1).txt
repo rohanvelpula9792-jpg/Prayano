@@ -1,0 +1,1930 @@
+====================================================================
+FILE: app/src/main/java/com/prayano/app/ui/screens/SplashLoginScreen.kt
+====================================================================
+
+package com.prayano.app.ui.screens
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.TwoWheeler
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.prayano.app.ui.theme.CharcoalText
+import com.prayano.app.ui.theme.CrispWhite
+import com.prayano.app.ui.theme.DarkForestGreen
+import com.prayano.app.ui.theme.EmeraldGreen
+import com.prayano.app.ui.theme.HairlineBorder
+import com.prayano.app.ui.theme.MintSurface
+import com.prayano.app.ui.theme.MutedCharcoal
+import kotlinx.coroutines.delay
+
+@Composable
+fun SplashLoginScreen(
+    onLoginSuccess: () -> Unit
+) {
+    var showLoginCard by remember { mutableStateOf(false) }
+    var phoneNumber by remember { mutableStateOf("") }
+    var isOtpStep by remember { mutableStateOf(false) }
+    var otpCode by remember { mutableStateOf("") }
+
+    LaunchedEffect(Unit) {
+        delay(1200)
+        showLoginCard = true
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(EmeraldGreen, Color(0xFF00B248), DarkForestGreen)
+                )
+            )
+            .statusBarsPadding()
+    ) {
+        // Brand Hero Section
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 28.dp, vertical = 48.dp),
+            horizontalAlignment = Alignment.Start
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(64.dp)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(CrispWhite),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.TwoWheeler,
+                    contentDescription = "Prayano Logo",
+                    tint = EmeraldGreen,
+                    modifier = Modifier.size(36.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            Text(
+                text = "Prayano",
+                style = MaterialTheme.typography.displaySmall.copy(
+                    fontSize = 42.sp,
+                    fontWeight = FontWeight.ExtraBold
+                ),
+                color = CrispWhite
+            )
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            Text(
+                text = "Your Everyday Ride",
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 18.sp
+                ),
+                color = CrispWhite.copy(alpha = 0.92f)
+            )
+        }
+
+        // Slide-up Login / Simulated OTP Sheet
+        AnimatedVisibility(
+            visible = showLoginCard,
+            enter = slideInVertically(initialOffsetY = { it / 2 }) + fadeIn(),
+            modifier = Modifier.align(Alignment.BottomCenter)
+        ) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+                color = CrispWhite,
+                shadowElevation = 16.dp
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp, vertical = 28.dp)
+                ) {
+                    if (!isOtpStep) {
+                        Text(
+                            text = "Enter your mobile number",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = CharcoalText
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = "We will send a 4-digit verification code to start booking rides.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MutedCharcoal
+                        )
+                        Spacer(modifier = Modifier.height(20.dp))
+
+                        OutlinedTextField(
+                            value = phoneNumber,
+                            onValueChange = { input ->
+                                if (input.length <= 10 && input.all { it.isDigit() }) {
+                                    phoneNumber = input
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            placeholder = { Text("10-digit mobile number") },
+                            prefix = {
+                                Text(
+                                    text = "+91  ",
+                                    fontWeight = FontWeight.Bold,
+                                    color = CharcoalText
+                                )
+                            },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = EmeraldGreen,
+                                unfocusedBorderColor = HairlineBorder,
+                                focusedTextColor = CharcoalText,
+                                unfocusedTextColor = CharcoalText
+                            )
+                        )
+
+                        Spacer(modifier = Modifier.height(22.dp))
+
+                        Button(
+                            onClick = { isOtpStep = true },
+                            enabled = phoneNumber.length == 10,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(54.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = EmeraldGreen,
+                                contentColor = CrispWhite,
+                                disabledContainerColor = EmeraldGreen.copy(alpha = 0.35f)
+                            )
+                        ) {
+                            Text(
+                                text = "Continue",
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                        }
+                    } else {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(onClick = {
+                                isOtpStep = false
+                                otpCode = ""
+                            }) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                                    contentDescription = "Back",
+                                    tint = CharcoalText
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = "Verify OTP",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = CharcoalText
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(6.dp))
+
+                        Text(
+                            text = "Code sent to +91 $phoneNumber (Enter any 4 digits like 1234)",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MutedCharcoal
+                        )
+
+                        Spacer(modifier = Modifier.height(22.dp))
+
+                        // 4-Digit Simulated OTP Boxes
+                        BasicTextField(
+                            value = otpCode,
+                            onValueChange = { input ->
+                                if (input.length <= 4 && input.all { it.isDigit() }) {
+                                    otpCode = input
+                                }
+                            },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            decorationBox = {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    repeat(4) { index ->
+                                        val char = otpCode.getOrNull(index)?.toString() ?: ""
+                                        val isFocused = otpCode.length == index
+                                        Box(
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .height(60.dp)
+                                                .clip(RoundedCornerShape(14.dp))
+                                                .background(
+                                                    if (char.isNotEmpty()) MintSurface else CrispWhite
+                                                )
+                                                .border(
+                                                    width = if (isFocused) 2.dp else 1.dp,
+                                                    color = if (isFocused || char.isNotEmpty()) EmeraldGreen else HairlineBorder,
+                                                    shape = RoundedCornerShape(14.dp)
+                                                ),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                text = char,
+                                                style = TextStyle(
+                                                    fontSize = 22.sp,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = DarkForestGreen,
+                                                    textAlign = TextAlign.Center
+                                                )
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        )
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        TextButton(
+                            onClick = { otpCode = "1234" },
+                            modifier = Modifier.align(Alignment.End)
+                        ) {
+                            Text(
+                                text = "Auto-fill 1234",
+                                color = DarkForestGreen,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        Button(
+                            onClick = onLoginSuccess,
+                            enabled = otpCode.length == 4,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(54.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = EmeraldGreen,
+                                contentColor = CrispWhite,
+                                disabledContainerColor = EmeraldGreen.copy(alpha = 0.35f)
+                            )
+                        ) {
+                            Text(
+                                text = "Verify & Start Riding",
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+====================================================================
+FILE: app/src/main/java/com/prayano/app/ui/screens/HomeMapScreen.kt
+====================================================================
+
+package com.prayano.app.ui.screens
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.MyLocation
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Work
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.prayano.app.ui.model.PaymentMethod
+import com.prayano.app.ui.model.PrayanoSampleData
+import com.prayano.app.ui.model.SavedPlace
+import com.prayano.app.ui.model.VehicleType
+import com.prayano.app.ui.theme.CharcoalText
+import com.prayano.app.ui.theme.CrispWhite
+import com.prayano.app.ui.theme.DarkForestGreen
+import com.prayano.app.ui.theme.EmeraldGreen
+import com.prayano.app.ui.theme.HairlineBorder
+import com.prayano.app.ui.theme.MintSurface
+import com.prayano.app.ui.theme.MutedCharcoal
+import org.osmdroid.tileprovider.tilesource.TileSourceFactory
+import org.osmdroid.util.GeoPoint
+import org.osmdroid.views.MapView
+import org.osmdroid.views.overlay.Marker
+import org.osmdroid.views.overlay.Polyline
+
+@Composable
+fun HomeMapScreen(
+    pickupLabel: String,
+    pickupPoint: GeoPoint,
+    selectedDestination: SavedPlace?,
+    selectedVehicle: VehicleType,
+    selectedPayment: PaymentMethod,
+    onDestinationSelected: (SavedPlace) -> Unit,
+    onClearDestination: () -> Unit,
+    onVehicleSelected: (VehicleType) -> Unit,
+    onPaymentSelected: (PaymentMethod) -> Unit,
+    onBookRide: () -> Unit
+) {
+    var isSearchExpanded by remember { mutableStateOf(false) }
+    var dropQuery by remember { mutableStateOf("") }
+    var mapViewRef by remember { mutableStateOf<MapView?>(null) }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    DisposableEffect(lifecycleOwner, mapViewRef) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> mapViewRef?.onResume()
+                Lifecycle.Event.ON_PAUSE -> mapViewRef?.onPause()
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        // Full-Screen OSMdroid OpenStreetMap
+        AndroidView(
+            modifier = Modifier.fillMaxSize(),
+            factory = { ctx ->
+                MapView(ctx).apply {
+                    setTileSource(TileSourceFactory.MAPNIK)
+                    setMultiTouchControls(true)
+                    controller.setZoom(15.0)
+                    controller.setCenter(pickupPoint)
+                    mapViewRef = this
+                }
+            },
+            update = { mapView ->
+                mapView.overlays.clear()
+
+                // Current Location / Pickup Marker
+                val pickupMarker = Marker(mapView).apply {
+                    position = pickupPoint
+                    title = "Pickup: $pickupLabel"
+                    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+                }
+                mapView.overlays.add(pickupMarker)
+
+                // Drop Marker + Route Polyline when destination selected
+                if (selectedDestination != null) {
+                    val dropMarker = Marker(mapView).apply {
+                        position = selectedDestination.coordinates
+                        title = "Drop: ${selectedDestination.label}"
+                        setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+                    }
+                    mapView.overlays.add(dropMarker)
+
+                    val routeLine = Polyline(mapView).apply {
+                        setPoints(listOf(pickupPoint, selectedDestination.coordinates))
+                        outlinePaint.color = DarkForestGreen.toArgb()
+                        outlinePaint.strokeWidth = 10f
+                    }
+                    mapView.overlays.add(routeLine)
+
+                    val midLat = (pickupPoint.latitude + selectedDestination.coordinates.latitude) / 2
+                    val midLon = (pickupPoint.longitude + selectedDestination.coordinates.longitude) / 2
+                    mapView.controller.animateTo(GeoPoint(midLat, midLon))
+                    mapView.controller.setZoom(13.5)
+                } else {
+                    mapView.controller.animateTo(pickupPoint)
+                }
+
+                mapView.invalidate()
+            }
+        )
+
+        // Floating Top Search Bar (Pickup & Drop)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .statusBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 12.dp)
+        ) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(18.dp),
+                color = CrispWhite,
+                shadowElevation = 8.dp
+            ) {
+                Column(modifier = Modifier.padding(14.dp)) {
+                    // Pickup row
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(10.dp)
+                                .clip(CircleShape)
+                                .background(EmeraldGreen)
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "PICKUP",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MutedCharcoal
+                            )
+                            Text(
+                                text = pickupLabel,
+                                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+                                color = CharcoalText,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 10.dp),
+                        color = HairlineBorder
+                    )
+
+                    // Drop Search Trigger
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Color(0xFFF3F6F4))
+                            .clickable { isSearchExpanded = true }
+                            .padding(horizontal = 12.dp, vertical = 12.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Search,
+                            contentDescription = "Search Drop",
+                            tint = DarkForestGreen,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Text(
+                            text = selectedDestination?.label ?: "Where are you going?",
+                            style = MaterialTheme.typography.bodyLarge.copy(
+                                fontWeight = if (selectedDestination != null) FontWeight.SemiBold else FontWeight.Medium
+                            ),
+                            color = if (selectedDestination != null) CharcoalText else MutedCharcoal,
+                            modifier = Modifier.weight(1f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        if (selectedDestination != null) {
+                            IconButton(
+                                onClick = onClearDestination,
+                                modifier = Modifier.size(24.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Close,
+                                    contentDescription = "Clear Drop",
+                                    tint = MutedCharcoal,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Quick-select Saved Places (Home, Work) when sheet is collapsed
+            if (selectedDestination == null && !isSearchExpanded) {
+                Spacer(modifier = Modifier.height(10.dp))
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    PrayanoSampleData.savedPlaces.forEach { place ->
+                        Surface(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clickable { onDestinationSelected(place) },
+                            shape = RoundedCornerShape(14.dp),
+                            color = CrispWhite,
+                            shadowElevation = 4.dp
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(34.dp)
+                                        .clip(CircleShape)
+                                        .background(MintSurface),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = if (place.id == "home") Icons.Rounded.Home else Icons.Rounded.Work,
+                                        contentDescription = place.label,
+                                        tint = DarkForestGreen,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Column {
+                                    Text(
+                                        text = place.label,
+                                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 14.sp),
+                                        color = CharcoalText
+                                    )
+                                    Text(
+                                        text = place.address,
+                                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 11.sp),
+                                        color = MutedCharcoal,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Recenter GPS Button
+        if (selectedDestination == null) {
+            Surface(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .navigationBarsPadding()
+                    .padding(end = 16.dp, bottom = 28.dp)
+                    .size(48.dp)
+                    .clickable {
+                        mapViewRef?.controller?.animateTo(pickupPoint)
+                        mapViewRef?.controller?.setZoom(15.5)
+                    },
+                shape = CircleShape,
+                color = CrispWhite,
+                shadowElevation = 6.dp
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.Rounded.MyLocation,
+                        contentDescription = "Recenter Map",
+                        tint = DarkForestGreen
+                    )
+                }
+            }
+        }
+
+        // Destination Search Overlay
+        AnimatedVisibility(
+            visible = isSearchExpanded,
+            enter = slideInVertically(initialOffsetY = { -it / 3 }),
+            exit = slideOutVertically(targetOffsetY = { -it })
+        ) {
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                color = CrispWhite
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .statusBarsPadding()
+                        .padding(16.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        OutlinedTextField(
+                            value = dropQuery,
+                            onValueChange = { dropQuery = it },
+                            modifier = Modifier.weight(1f),
+                            singleLine = true,
+                            placeholder = { Text("Search drop location...") },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Rounded.Search,
+                                    contentDescription = null,
+                                    tint = EmeraldGreen
+                                )
+                            },
+                            shape = RoundedCornerShape(14.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = EmeraldGreen,
+                                unfocusedBorderColor = HairlineBorder
+                            )
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        IconButton(onClick = { isSearchExpanded = false }) {
+                            Icon(
+                                imageVector = Icons.Rounded.Close,
+                                contentDescription = "Close Search",
+                                tint = CharcoalText
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(18.dp))
+
+                    val allChoices = (PrayanoSampleData.savedPlaces + PrayanoSampleData.popularDestinations)
+                        .filter {
+                            dropQuery.isBlank() ||
+                                it.label.contains(dropQuery, ignoreCase = true) ||
+                                it.address.contains(dropQuery, ignoreCase = true)
+                        }
+
+                    allChoices.forEach { place ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable {
+                                    onDestinationSelected(place)
+                                    isSearchExpanded = false
+                                    dropQuery = ""
+                                }
+                                .padding(vertical = 12.dp, horizontal = 8.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .clip(CircleShape)
+                                    .background(MintSurface),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = when (place.id) {
+                                        "home" -> Icons.Rounded.Home
+                                        "work" -> Icons.Rounded.Work
+                                        else -> Icons.Rounded.LocationOn
+                                    },
+                                    contentDescription = null,
+                                    tint = DarkForestGreen,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column {
+                                Text(
+                                    text = place.label,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = CharcoalText
+                                )
+                                Text(
+                                    text = place.address,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MutedCharcoal
+                                )
+                            }
+                        }
+                        HorizontalDivider(color = HairlineBorder)
+                    }
+                }
+            }
+        }
+
+        // Slide-up Ride Selection Bottom Sheet
+        AnimatedVisibility(
+            visible = selectedDestination != null && !isSearchExpanded,
+            enter = slideInVertically(initialOffsetY = { it }),
+            exit = slideOutVertically(targetOffsetY = { it }),
+            modifier = Modifier.align(Alignment.BottomCenter)
+        ) {
+            RideSelectionSheet(
+                selectedVehicle = selectedVehicle,
+                selectedPayment = selectedPayment,
+                onVehicleSelected = onVehicleSelected,
+                onPaymentSelected = onPaymentSelected,
+                onBookRide = onBookRide
+            )
+        }
+    }
+}
+
+
+====================================================================
+FILE: app/src/main/java/com/prayano/app/ui/screens/RideSelectionSheet.kt
+====================================================================
+
+package com.prayano.app.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AccountBalanceWallet
+import androidx.compose.material.icons.rounded.DirectionsCar
+import androidx.compose.material.icons.rounded.ElectricRickshaw
+import androidx.compose.material.icons.rounded.Payments
+import androidx.compose.material.icons.rounded.TwoWheeler
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.prayano.app.ui.model.PaymentMethod
+import com.prayano.app.ui.model.VehicleType
+import com.prayano.app.ui.theme.CharcoalText
+import com.prayano.app.ui.theme.CrispWhite
+import com.prayano.app.ui.theme.DarkForestGreen
+import com.prayano.app.ui.theme.EmeraldGreen
+import com.prayano.app.ui.theme.HairlineBorder
+import com.prayano.app.ui.theme.MintSurface
+import com.prayano.app.ui.theme.MutedCharcoal
+
+@Composable
+fun RideSelectionSheet(
+    selectedVehicle: VehicleType,
+    selectedPayment: PaymentMethod,
+    onVehicleSelected: (VehicleType) -> Unit,
+    onPaymentSelected: (PaymentMethod) -> Unit,
+    onBookRide: () -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        color = CrispWhite,
+        shadowElevation = 18.dp
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(horizontal = 20.dp, vertical = 14.dp)
+        ) {
+            // Drag Handle
+            Box(
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .width(40.dp)
+                    .height(4.dp)
+                    .clip(CircleShape)
+                    .background(HairlineBorder)
+            )
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            Text(
+                text = "Choose a ride",
+                style = MaterialTheme.typography.titleLarge,
+                color = CharcoalText
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Vehicle Options: Bike (Fastest, ₹45), Auto (Comfortable, ₹85), Cab (AC Ride, ₹150)
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                VehicleType.entries.forEach { vehicle ->
+                    val isSelected = vehicle == selectedVehicle
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(if (isSelected) MintSurface else CrispWhite)
+                            .border(
+                                width = if (isSelected) 2.dp else 1.dp,
+                                color = if (isSelected) EmeraldGreen else HairlineBorder,
+                                shape = RoundedCornerShape(16.dp)
+                            )
+                            .clickable { onVehicleSelected(vehicle) }
+                            .padding(horizontal = 14.dp, vertical = 12.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(46.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (isSelected) EmeraldGreen else Color(0xFFF3F6F4)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = when (vehicle) {
+                                    VehicleType.BIKE -> Icons.Rounded.TwoWheeler
+                                    VehicleType.AUTO -> Icons.Rounded.ElectricRickshaw
+                                    VehicleType.CAB -> Icons.Rounded.DirectionsCar
+                                },
+                                contentDescription = vehicle.title,
+                                tint = if (isSelected) CrispWhite else DarkForestGreen,
+                                modifier = Modifier.size(26.dp)
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.width(14.dp))
+
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = vehicle.title,
+                                style = MaterialTheme.typography.titleMedium.copy(
+                                    fontWeight = FontWeight.Bold
+                                ),
+                                color = CharcoalText
+                            )
+                            Text(
+                                text = "${vehicle.subtitle} · ${vehicle.etaMinutes} min away · ${vehicle.capacity}",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MutedCharcoal
+                            )
+                        }
+
+                        Text(
+                            text = "₹${vehicle.fareInr}",
+                            style = MaterialTheme.typography.titleLarge.copy(
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 18.sp
+                            ),
+                            color = if (isSelected) DarkForestGreen else CharcoalText
+                        )
+                    }
+                }
+            }
+
+            HorizontalDivider(
+                modifier = Modifier.padding(vertical = 14.dp),
+                color = HairlineBorder
+            )
+
+            // Payment Method Selector (Cash / UPI)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = "Payment",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = CharcoalText
+                )
+
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PaymentMethod.entries.forEach { method ->
+                        val active = method == selectedPayment
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(if (active) MintSurface else Color(0xFFF4F6F5))
+                                .border(
+                                    width = 1.dp,
+                                    color = if (active) EmeraldGreen else HairlineBorder,
+                                    shape = RoundedCornerShape(10.dp)
+                                )
+                                .clickable { onPaymentSelected(method) }
+                                .padding(horizontal = 12.dp, vertical = 8.dp)
+                        ) {
+                            Icon(
+                                imageVector = if (method == PaymentMethod.CASH) {
+                                    Icons.Rounded.Payments
+                                } else {
+                                    Icons.Rounded.AccountBalanceWallet
+                                },
+                                contentDescription = method.label,
+                                tint = if (active) DarkForestGreen else MutedCharcoal,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = method.label,
+                                style = MaterialTheme.typography.bodyMedium.copy(
+                                    fontWeight = FontWeight.SemiBold
+                                ),
+                                color = if (active) DarkForestGreen else CharcoalText
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Bold Emerald Green Primary CTA
+            Button(
+                onClick = onBookRide,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(54.dp),
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = EmeraldGreen,
+                    contentColor = CrispWhite
+                )
+            ) {
+                Text(
+                    text = "Book Prayano ${selectedVehicle.title}",
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
+        }
+    }
+}
+
+
+====================================================================
+FILE: app/src/main/java/com/prayano/app/ui/screens/CaptainTrackingScreen.kt
+====================================================================
+
+package com.prayano.app.ui.screens
+
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Call
+import androidx.compose.material.icons.rounded.Chat
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.TwoWheeler
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import com.prayano.app.ui.model.PaymentMethod
+import com.prayano.app.ui.model.PrayanoSampleData
+import com.prayano.app.ui.model.SavedPlace
+import com.prayano.app.ui.model.VehicleType
+import com.prayano.app.ui.theme.AmberStar
+import com.prayano.app.ui.theme.CharcoalText
+import com.prayano.app.ui.theme.CrispWhite
+import com.prayano.app.ui.theme.DangerRed
+import com.prayano.app.ui.theme.DarkForestGreen
+import com.prayano.app.ui.theme.EmeraldGreen
+import com.prayano.app.ui.theme.HairlineBorder
+import com.prayano.app.ui.theme.MintSurface
+import com.prayano.app.ui.theme.MutedCharcoal
+import kotlinx.coroutines.delay
+import org.osmdroid.tileprovider.tilesource.TileSourceFactory
+import org.osmdroid.util.GeoPoint
+import org.osmdroid.views.MapView
+import org.osmdroid.views.overlay.Marker
+import org.osmdroid.views.overlay.Polyline
+
+@Composable
+fun CaptainTrackingScreen(
+    pickupLabel: String,
+    pickupPoint: GeoPoint,
+    destination: SavedPlace,
+    vehicleType: VehicleType,
+    paymentMethod: PaymentMethod,
+    onCancelRide: () -> Unit
+) {
+    var isSearching by remember { mutableStateOf(true) }
+    val captain = PrayanoSampleData.assignedCaptain
+
+    LaunchedEffect(Unit) {
+        delay(3000)
+        isSearching = false
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        // Live OSMdroid Map showing pickup -> drop route
+        AndroidView(
+            modifier = Modifier.fillMaxSize(),
+            factory = { ctx ->
+                MapView(ctx).apply {
+                    setTileSource(TileSourceFactory.MAPNIK)
+                    setMultiTouchControls(true)
+                    controller.setZoom(14.5)
+                    controller.setCenter(pickupPoint)
+                }
+            },
+            update = { mapView ->
+                mapView.overlays.clear()
+                val pickupMarker = Marker(mapView).apply {
+                    position = pickupPoint
+                    title = "Pickup: $pickupLabel"
+                }
+                val dropMarker = Marker(mapView).apply {
+                    position = destination.coordinates
+                    title = "Drop: ${destination.label}"
+                }
+                val routeLine = Polyline(mapView).apply {
+                    setPoints(listOf(pickupPoint, destination.coordinates))
+                    outlinePaint.color = EmeraldGreen.toArgb()
+                    outlinePaint.strokeWidth = 10f
+                }
+                mapView.overlays.addAll(listOf(routeLine, pickupMarker, dropMarker))
+                mapView.invalidate()
+            }
+        )
+
+        // Top Ride Status Banner
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .statusBarsPadding()
+                .padding(16.dp),
+            shape = RoundedCornerShape(16.dp),
+            color = CrispWhite,
+            shadowElevation = 6.dp
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = if (isSearching) "Finding nearest Captain" else "Captain arriving in ${captain.etaMinutes} min",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = CharcoalText
+                    )
+                    Text(
+                        text = "$pickupLabel → ${destination.label}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MutedCharcoal
+                    )
+                }
+                Text(
+                    text = "₹${vehicleType.fareInr}",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = DarkForestGreen
+                )
+            }
+        }
+
+        // 3-Second Green Radar Searching Animation
+        if (isSearching) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(CharcoalText.copy(alpha = 0.25f)),
+                contentAlignment = Alignment.Center
+            ) {
+                RadarPulseAnimation()
+            }
+        }
+
+        // Bottom Sheet: Either Searching State or Captain Card
+        Surface(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth(),
+            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+            color = CrispWhite,
+            shadowElevation = 18.dp
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(20.dp)
+            ) {
+                if (isSearching) {
+                    Text(
+                        text = "Searching for Prayano Captain...",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = DarkForestGreen
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = "Connecting you with a verified ${vehicleType.title} partner nearby (${paymentMethod.label}).",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MutedCharcoal
+                    )
+                    Spacer(modifier = Modifier.height(18.dp))
+                } else {
+                    // Highlighted 4-Digit Start Ride PIN
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(MintSurface)
+                            .border(1.dp, EmeraldGreen.copy(alpha = 0.4f), RoundedCornerShape(14.dp))
+                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                    ) {
+                        Column {
+                            Text(
+                                text = "Start Ride PIN",
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                color = DarkForestGreen
+                            )
+                            Text(
+                                text = "Share this PIN with your Captain",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MutedCharcoal
+                            )
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            captain.startPin.forEach { digit ->
+                                Box(
+                                    modifier = Modifier
+                                        .size(34.dp)
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(EmeraldGreen),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = digit.toString(),
+                                        color = CrispWhite,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        fontFamily = FontFamily.Monospace,
+                                        fontSize = 16.sp
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    // Captain Details Card
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(54.dp)
+                                .clip(CircleShape)
+                                .background(MintSurface),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Person,
+                                contentDescription = captain.name,
+                                tint = DarkForestGreen,
+                                modifier = Modifier.size(30.dp)
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.width(12.dp))
+
+                        Column(modifier = Modifier.weight(1f)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = captain.name,
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = CharcoalText
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Icon(
+                                    imageVector = Icons.Rounded.Star,
+                                    contentDescription = "Rating",
+                                    tint = AmberStar,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Text(
+                                    text = "${captain.rating}",
+                                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = CharcoalText
+                                )
+                            }
+                            Text(
+                                text = "${captain.vehicleModel} · ${captain.totalRides} rides",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MutedCharcoal
+                            )
+                            Text(
+                                text = captain.vehicleNumber,
+                                style = MaterialTheme.typography.titleMedium.copy(
+                                    fontFamily = FontFamily.Monospace,
+                                    fontWeight = FontWeight.Bold
+                                ),
+                                color = DarkForestGreen
+                            )
+                        }
+
+                        // Call & Chat Actions
+                        IconButton(
+                            onClick = { /* Launch dialer */ },
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(CircleShape)
+                                .background(MintSurface)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Call,
+                                contentDescription = "Call Captain",
+                                tint = DarkForestGreen
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.width(8.dp))
+
+                        IconButton(
+                            onClick = { /* Open ride chat */ },
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(CircleShape)
+                                .background(MintSurface)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Chat,
+                                contentDescription = "Chat with Captain",
+                                tint = DarkForestGreen
+                            )
+                        }
+                    }
+
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 14.dp),
+                        color = HairlineBorder
+                    )
+                }
+
+                OutlinedButton(
+                    onClick = onCancelRide,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = DangerRed)
+                ) {
+                    Text(
+                        text = "Cancel Ride",
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RadarPulseAnimation() {
+    val transition = rememberInfiniteTransition(label = "radar")
+    val radius1 by transition.animateFloat(
+        initialValue = 0.25f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1600, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "ring1"
+    )
+    val radius2 by transition.animateFloat(
+        initialValue = 0.25f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1600, delayMillis = 800, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "ring2"
+    )
+
+    Box(
+        modifier = Modifier.size(220.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val maxRadius = size.minDimension / 2f
+            drawCircle(
+                color = EmeraldGreen.copy(alpha = (1f - radius1) * 0.65f),
+                radius = maxRadius * radius1,
+                style = Stroke(width = 6f)
+            )
+            drawCircle(
+                color = EmeraldGreen.copy(alpha = (1f - radius2) * 0.65f),
+                radius = maxRadius * radius2,
+                style = Stroke(width = 6f)
+            )
+            drawCircle(
+                color = EmeraldGreen.copy(alpha = 0.16f),
+                radius = maxRadius * 0.45f
+            )
+        }
+        Box(
+            modifier = Modifier
+                .size(60.dp)
+                .clip(CircleShape)
+                .background(EmeraldGreen),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.TwoWheeler,
+                contentDescription = "Searching",
+                tint = CrispWhite,
+                modifier = Modifier.size(30.dp)
+            )
+        }
+    }
+}
+
+
+====================================================================
+FILE: app/src/main/java/com/prayano/app/ui/navigation/PrayanoNavHost.kt
+====================================================================
+
+package com.prayano.app.ui.navigation
+
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.prayano.app.ui.model.PaymentMethod
+import com.prayano.app.ui.model.PrayanoSampleData
+import com.prayano.app.ui.model.SavedPlace
+import com.prayano.app.ui.model.VehicleType
+import com.prayano.app.ui.screens.CaptainTrackingScreen
+import com.prayano.app.ui.screens.HomeMapScreen
+import com.prayano.app.ui.screens.SplashLoginScreen
+
+object PrayanoRoutes {
+    const val SPLASH_LOGIN = "splash_login"
+    const val HOME_MAP = "home_map"
+    const val CAPTAIN_TRACKING = "captain_tracking"
+}
+
+@Composable
+fun PrayanoNavHost() {
+    val navController = rememberNavController()
+    var pickupLabel by remember { mutableStateOf(PrayanoSampleData.defaultPickupName) }
+    var pickupPoint by remember { mutableStateOf(PrayanoSampleData.defaultPickup) }
+    var selectedDestination by remember { mutableStateOf<SavedPlace?>(null) }
+    var selectedVehicle by remember { mutableStateOf(VehicleType.BIKE) }
+    var selectedPayment by remember { mutableStateOf(PaymentMethod.UPI) }
+
+    NavHost(
+        navController = navController,
+        startDestination = PrayanoRoutes.SPLASH_LOGIN,
+        enterTransition = {
+            slideIntoContainer(
+                towards = AnimatedContentTransitionScope.SlideDirection.Left,
+                animationSpec = tween(280)
+            )
+        },
+        exitTransition = {
+            slideOutOfContainer(
+                towards = AnimatedContentTransitionScope.SlideDirection.Left,
+                animationSpec = tween(280)
+            )
+        },
+        popEnterTransition = {
+            slideIntoContainer(
+                towards = AnimatedContentTransitionScope.SlideDirection.Right,
+                animationSpec = tween(280)
+            )
+        },
+        popExitTransition = {
+            slideOutOfContainer(
+                towards = AnimatedContentTransitionScope.SlideDirection.Right,
+                animationSpec = tween(280)
+            )
+        }
+    ) {
+        composable(PrayanoRoutes.SPLASH_LOGIN) {
+            SplashLoginScreen(
+                onLoginSuccess = {
+                    navController.navigate(PrayanoRoutes.HOME_MAP) {
+                        popUpTo(PrayanoRoutes.SPLASH_LOGIN) { inclusive = true }
+                    }
+                }
+            )
+        }
+
+        composable(PrayanoRoutes.HOME_MAP) {
+            HomeMapScreen(
+                pickupLabel = pickupLabel,
+                pickupPoint = pickupPoint,
+                selectedDestination = selectedDestination,
+                selectedVehicle = selectedVehicle,
+                selectedPayment = selectedPayment,
+                onDestinationSelected = { destination ->
+                    selectedDestination = destination
+                },
+                onClearDestination = {
+                    selectedDestination = null
+                },
+                onVehicleSelected = { vehicle ->
+                    selectedVehicle = vehicle
+                },
+                onPaymentSelected = { payment ->
+                    selectedPayment = payment
+                },
+                onBookRide = {
+                    navController.navigate(PrayanoRoutes.CAPTAIN_TRACKING)
+                }
+            )
+        }
+
+        composable(PrayanoRoutes.CAPTAIN_TRACKING) {
+            CaptainTrackingScreen(
+                pickupLabel = pickupLabel,
+                pickupPoint = pickupPoint,
+                destination = selectedDestination ?: PrayanoSampleData.savedPlaces.first(),
+                vehicleType = selectedVehicle,
+                paymentMethod = selectedPayment,
+                onCancelRide = {
+                    navController.popBackStack()
+                }
+            )
+        }
+    }
+}
+
+
+====================================================================
+FILE: app/src/main/java/com/prayano/app/ui/theme/Theme.kt
+====================================================================
+
+package com.prayano.app.ui.theme
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+
+// Prayano Brand Palette
+val EmeraldGreen = Color(0xFF00C853)
+val DarkForestGreen = Color(0xFF1B5E20)
+val MintSurface = Color(0xFFE8F5E9)
+val CrispWhite = Color(0xFFFFFFFF)
+val SoftCanvas = Color(0xFFF5F7F6)
+val CharcoalText = Color(0xFF1C2421)
+val MutedCharcoal = Color(0xFF5A6560)
+val HairlineBorder = Color(0xFFE2E8E4)
+val AmberStar = Color(0xFFFFB300)
+val DangerRed = Color(0xFFD32F2F)
+
+private val PrayanoLightColors = lightColorScheme(
+    primary = EmeraldGreen,
+    onPrimary = CrispWhite,
+    primaryContainer = MintSurface,
+    onPrimaryContainer = DarkForestGreen,
+    secondary = DarkForestGreen,
+    onSecondary = CrispWhite,
+    background = SoftCanvas,
+    onBackground = CharcoalText,
+    surface = CrispWhite,
+    onSurface = CharcoalText,
+    surfaceVariant = SoftCanvas,
+    onSurfaceVariant = MutedCharcoal,
+    outline = HairlineBorder,
+    error = DangerRed,
+    onError = CrispWhite
+)
+
+private val PrayanoTypography = Typography(
+    displaySmall = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.ExtraBold,
+        fontSize = 34.sp,
+        letterSpacing = (-0.5).sp
+    ),
+    headlineMedium = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Bold,
+        fontSize = 24.sp,
+        letterSpacing = (-0.3).sp
+    ),
+    titleLarge = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Bold,
+        fontSize = 20.sp
+    ),
+    titleMedium = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 16.sp
+    ),
+    bodyLarge = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Normal,
+        fontSize = 15.sp,
+        lineHeight = 22.sp
+    ),
+    bodyMedium = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Normal,
+        fontSize = 13.sp,
+        lineHeight = 18.sp
+    ),
+    labelLarge = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Bold,
+        fontSize = 15.sp
+    )
+)
+
+@Composable
+fun PrayanoTheme(content: @Composable () -> Unit) {
+    MaterialTheme(
+        colorScheme = PrayanoLightColors,
+        typography = PrayanoTypography,
+        content = content
+    )
+}
+
+
+====================================================================
+FILE: app/src/main/java/com/prayano/app/ui/model/RideModels.kt
+====================================================================
+
+package com.prayano.app.ui.model
+
+import org.osmdroid.util.GeoPoint
+
+enum class VehicleType(
+    val title: String,
+    val subtitle: String,
+    val etaMinutes: Int,
+    val fareInr: Int,
+    val capacity: String
+) {
+    BIKE(
+        title = "Bike",
+        subtitle = "Fastest",
+        etaMinutes = 2,
+        fareInr = 45,
+        capacity = "1 seat"
+    ),
+    AUTO(
+        title = "Auto",
+        subtitle = "Comfortable",
+        etaMinutes = 4,
+        fareInr = 85,
+        capacity = "3 seats"
+    ),
+    CAB(
+        title = "Cab",
+        subtitle = "AC Ride",
+        etaMinutes = 6,
+        fareInr = 150,
+        capacity = "4 seats"
+    )
+}
+
+enum class PaymentMethod(val label: String) {
+    CASH("Cash"),
+    UPI("UPI")
+}
+
+data class SavedPlace(
+    val id: String,
+    val label: String,
+    val address: String,
+    val coordinates: GeoPoint
+)
+
+data class CaptainInfo(
+    val name: String,
+    val rating: Double,
+    val totalRides: Int,
+    val vehicleModel: String,
+    val vehicleNumber: String,
+    val startPin: String,
+    val etaMinutes: Int
+)
+
+object PrayanoSampleData {
+    val defaultPickup = GeoPoint(16.5062, 80.6480) // Benz Circle, Vijayawada
+    const val defaultPickupName = "Benz Circle, MG Road"
+
+    val savedPlaces = listOf(
+        SavedPlace(
+            id = "home",
+            label = "Home",
+            address = "Patamata Lanka, Vijayawada",
+            coordinates = GeoPoint(16.4945, 80.6625)
+        ),
+        SavedPlace(
+            id = "work",
+            label = "Work",
+            address = "IT Park, Mangalagiri",
+            coordinates = GeoPoint(16.4419, 80.5620)
+        )
+    )
+
+    val popularDestinations = listOf(
+        SavedPlace(
+            id = "station",
+            label = "Vijayawada Junction",
+            address = "Railway Station Road",
+            coordinates = GeoPoint(16.5186, 80.6197)
+        ),
+        SavedPlace(
+            id = "pvp",
+            label = "PVP Square Mall",
+            address = "MG Road, Labbipet",
+            coordinates = GeoPoint(16.5023, 80.6409)
+        ),
+        SavedPlace(
+            id = "kanaka",
+            label = "Kanaka Durga Temple",
+            address = "Indrakeeladri Hill",
+            coordinates = GeoPoint(16.5156, 80.6062)
+        )
+    )
+
+    val assignedCaptain = CaptainInfo(
+        name = "Rajesh Kumar",
+        rating = 4.8,
+        totalRides = 1420,
+        vehicleModel = "Hero Splendor+",
+        vehicleNumber = "AP 16 XX 1234",
+        startPin = "4829",
+        etaMinutes = 3
+    )
+}
+
+
+====================================================================
+FILE: app/src/main/java/com/prayano/app/MainActivity.kt
+====================================================================
+
+package com.prayano.app
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import com.prayano.app.ui.navigation.PrayanoNavHost
+import com.prayano.app.ui.theme.PrayanoTheme
+import org.osmdroid.config.Configuration
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        // Initialize OSMdroid configuration before rendering any MapView
+        Configuration.getInstance().load(
+            applicationContext,
+            applicationContext.getSharedPreferences("osmdroid_prefs", MODE_PRIVATE)
+        )
+        Configuration.getInstance().userAgentValue = packageName
+
+        enableEdgeToEdge()
+        setContent {
+            PrayanoTheme {
+                PrayanoNavHost()
+            }
+        }
+    }
+}
+
+
+====================================================================
+FILE: app/build.gradle.kts
+====================================================================
+
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
+
+android {
+    namespace = "com.prayano.app"
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "com.prayano.app"
+        minSdk = 24
+        targetSdk = 35
+        versionCode = 1
+        versionName = "1.0.0"
+
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        vectorDrawables {
+            useSupportLibrary = true
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+
+    buildFeatures {
+        compose = true
+    }
+}
+
+dependencies {
+    // Jetpack Compose BOM
+    val composeBom = platform("androidx.compose:compose-bom:2024.11.00")
+    implementation(composeBom)
+
+    implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+    implementation("androidx.activity:activity-compose:1.9.3")
+
+    // Compose UI & Material 3
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-graphics")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-extended")
+
+    // Navigation Compose
+    implementation("androidx.navigation:navigation-compose:2.8.4")
+
+    // OSMdroid (OpenStreetMap - Zero API Key Required)
+    implementation("org.osmdroid:osmdroid-android:6.1.20")
+
+    // Coroutines
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+
+    debugImplementation("androidx.compose.ui:ui-tooling")
+}
+
+
+====================================================================
+FILE: app/src/main/AndroidManifest.xml
+====================================================================
+
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.prayano.app">
+
+    <!-- OSMdroid tile loading and location access (No paid Google Maps API key required) -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <application
+        android:allowBackup="true"
+        android:label="Prayano"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
+
