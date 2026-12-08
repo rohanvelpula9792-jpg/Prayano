@@ -1,254 +1,72 @@
+name: Build Prayano App
 
-package com.prayano.app
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
 
-import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.HelpOutline
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material.icons.outlined.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+jobs:
+  build:
+    runs-on: ubuntu-latest
 
-val PrayanoYellow = Color(0xFFFFCA28)
-val PrayanoDark = Color(0xFF1A1A1A)
-val PrayanoGreen = Color(0xFF16A34A)
-val PrayanoBg = Color(0xFFF8F9FA)
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContent {
-            MaterialTheme(
-                colorScheme = lightColorScheme(
-                    primary = PrayanoYellow,
-                    onPrimary = PrayanoDark,
-                    background = Color.White,
-                    surface = Color.White
-                )
-            ) {
-                PrayanoCustomerApp()
-            }
-        }
-    }
-}
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
 
-@Composable
-fun PrayanoCustomerApp() {
-    var isLoggedIn by remember { mutableStateOf(false) }
-    var customerName by remember { mutableStateOf("Rohan Velpula") }
-    var customerPhone by remember { mutableStateOf("+91 98765 43210") }
-    var isTelugu by remember { mutableStateOf(false) }
+      - name: Unpack & Force New Rapido UI
+        run: |
+          python3 -c '
+          import glob, os, re, shutil
 
-    if (!isLoggedIn) {
-        LoginScreen(
-            onLoginSuccess = { name, phone ->
-                if (name.isNotBlank()) customerName = name
-                if (phone.isNotBlank()) customerPhone = "+91 $phone"
-                isLoggedIn = true
-            }
-        )
-    } else {
-        MainDashboard(
-            customerName = customerName,
-            customerPhone = customerPhone,
-            isTelugu = isTelugu,
-            onToggleLanguage = { isTelugu = !isTelugu },
-            onLogout = { isLoggedIn = false }
-        )
-    }
-}
+          files = glob.glob("prayano-android-kotlin-compos*")
+          if files:
+              with open(files[0], "r", encoding="utf-8") as f:
+                  content = f.read()
 
-@Composable
-fun LoginScreen(onLoginSuccess: (String, String) -> Unit) {
-    var name by remember { mutableStateOf("") }
-    var phone by remember { mutableStateOf("") }
-    var otpSent by remember { mutableStateOf(false) }
-    var otp by remember { mutableStateOf("") }
+              pattern = re.compile(r"=+\s*\nFILE:\s*(.+?)\s*\n=+\s*\n")
+              matches = list(pattern.finditer(content))
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.White)
-            .padding(24.dp),
-        verticalArrangement = Arrangement.SpaceBetween
-    ) {
-        Column {
-            Spacer(modifier = Modifier.height(32.dp))
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(PrayanoYellow)
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
-            ) {
-                Text("Prayano", fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, color = PrayanoDark)
-            }
-            Spacer(modifier = Modifier.height(24.dp))
-            Text(
-                text = if (!otpSent) "Enter your details to ride" else "Enter 4-digit OTP",
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold,
-                color = PrayanoDark
-            )
-            Text(
-                text = if (!otpSent) "Fast, safe & affordable rides in Vijayawada" else "Sent to +91 $phone (Use any 4 digits)",
-                fontSize = 14.sp,
-                color = Color.Gray,
-                modifier = Modifier.padding(top = 4.dp)
-            )
-            Spacer(modifier = Modifier.height(24.dp))
+              for i, m in enumerate(matches):
+                  filepath = m.group(1).strip()
+                  start = m.end()
+                  end = matches[i+1].start() if i+1 < len(matches) else len(content)
+                  file_content = content[start:end].strip() + "\n"
 
-            if (!otpSent) {
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = { Text("Your Full Name") },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    singleLine = true
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                OutlinedTextField(
-                    value = phone,
-                    onValueChange = { if (it.length <= 10) phone = it },
-                    label = { Text("Mobile Number") },
-                    prefix = { Text("+91 ") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    singleLine = true
-                )
-            } else {
-                OutlinedTextField(
-                    value = otp,
-                    onValueChange = { if (it.length <= 4) otp = it },
-                    label = { Text("Enter OTP (e.g. 1234)") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    singleLine = true
-                )
-            }
-        }
+                  if filepath.endswith("build.gradle.kts") or filepath.endswith("build.gradle"):
+                      file_content = re.sub(r"minSdk\s*=?\s*\d+", "minSdk = 24", file_content)
 
-        Column {
-            Button(
-                onClick = {
-                    if (!otpSent) {
-                        otpSent = true
-                    } else {
-                        onLoginSuccess(name, phone)
-                    }
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = PrayanoYellow, contentColor = PrayanoDark),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Text(
-                    text = if (!otpSent) "Get OTP" else "Verify & Continue",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp
-                )
-            }
-            TextButton(
-                onClick = { onLoginSuccess("Guest Rider", "9876543210") },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("Skip Login for Demo", color = Color.Gray)
-            }
-        }
-    }
-}
+                  os.makedirs(os.path.dirname(filepath), exist_ok=True)
+                  with open(filepath, "w", encoding="utf-8") as out:
+                      out.write(file_content)
 
-@Composable
-fun MainDashboard(
-    customerName: String,
-    customerPhone: String,
-    isTelugu: Boolean,
-    onToggleLanguage: () -> Unit,
-    onLogout: () -> Unit
-) {
-    var selectedTab by remember { mutableIntStateOf(0) }
+          for old_file in glob.glob("app/src/main/java/**/*.kt", recursive=True):
+              os.remove(old_file)
 
-    Scaffold(
-        bottomBar = {
-            NavigationBar(containerColor = Color.White, tonalElevation = 8.dp) {
-                NavigationBarItem(
-                    selected = selectedTab == 0,
-                    onClick = { selectedTab = 0 },
-                    icon = { Icon(Icons.Default.Navigation, contentDescription = "Ride") },
-                    label = { Text(if (isTelugu) "రైడ్" else "Ride", fontWeight = FontWeight.SemiBold) },
-                    colors = NavigationBarItemDefaults.colors(indicatorColor = PrayanoYellow.copy(alpha = 0.3f))
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 1,
-                    onClick = { selectedTab = 1 },
-                    icon = { Icon(Icons.Outlined.Inventory2, contentDescription = "Parcel") },
-                    label = { Text(if (isTelugu) "పార్శిల్" else "Parcel", fontWeight = FontWeight.SemiBold) },
-                    colors = NavigationBarItemDefaults.colors(indicatorColor = PrayanoYellow.copy(alpha = 0.3f))
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 2,
-                    onClick = { selectedTab = 2 },
-                    icon = { Icon(Icons.Outlined.Luggage, contentDescription = "Travel") },
-                    label = { Text(if (isTelugu) "ట్రావెల్" else "Travel", fontWeight = FontWeight.SemiBold) },
-                    colors = NavigationBarItemDefaults.colors(indicatorColor = PrayanoYellow.copy(alpha = 0.3f))
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 3,
-                    onClick = { selectedTab = 3 },
-                    icon = { Icon(Icons.Default.Person, contentDescription = "Profile") },
-                    label = { Text(if (isTelugu) "ప్రొఫైల్" else "Profile", fontWeight = FontWeight.SemiBold) },
-                    colors = NavigationBarItemDefaults.colors(indicatorColor = PrayanoYellow.copy(alpha = 0.3f))
-                )
-            }
-        }
-    ) { innerPadding ->
-        Box(modifier = Modifier.padding(innerPadding)) {
-            when (selectedTab) {
-                0 -> RideHomeTab(isTelugu)
-                1 -> ParcelTab(isTelugu)
-                2 -> TravelTab(isTelugu)
-                3 -> ProfileTab(customerName, customerPhone, isTelugu, onToggleLanguage, onLogout)
-            }
-        }
-    }
-}
+          os.makedirs("app/src/main/java/com/prayano/app", exist_ok=True)
+          shutil.copy("prayano_rapido_ui.kt", "app/src/main/java/com/prayano/app/MainActivity.kt")
+          print("Replaced with new Rapido UI!")
+          '
 
-@Composable
-fun RideHomeTab(isTelugu: Boolean) {
-    var destination by remember { mutableStateOf("") }
-    var selectedVehicle by remember { mutableStateOf("Auto") }
-    var rideBooked by remember { mutableStateOf(false) }
+      - name: Generate Gradle Wrapper
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.7'
 
-    val recentPlaces = listOf(
-        Pair("MG Road", "Labbipet, Vijayawada, Andhra Pradesh"),
-        Pair("Kanaka Durga Temple", "Indrakeeladri, Vijayawada, AP"),
-        Pair("PNBS Bus Station", "Krishnalanka, Vijayawada, AP")
-    )
+      - name: Build Debug APK and Release AAB
+        run: |
+          gradle assembleDebug bundleRelease
 
-    if (rideBooked) {
-        ActiveRideView(
-          
+      - name: Upload APK and AAB Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Prayano-App-Files
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/bundle/release/*.aab
+            
