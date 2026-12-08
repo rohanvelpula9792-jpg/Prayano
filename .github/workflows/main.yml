@@ -1,130 +1,175 @@
 name: Build Prayano App
-on: [push, workflow_dispatch]
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
-      - name: Build Prayano APK and AAB
+
+      - name: Unpack Combined Code File
         run: |
-          mkdir -p app/src/main/java/com/prayano/app
-          printf 'pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }\ndependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }\nrootProject.name = "Prayano"\ninclude(":app")\n' > settings.gradle.kts
-          printf 'plugins { id("com.android.application") version "8.2.2" apply false; id("org.jetbrains.kotlin.android") version "1.9.22" apply false }\n' > build.gradle.kts
-          printf 'org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8\nandroid.useAndroidX=true\nkotlin.code.style=official\n' > gradle.properties
-          cat << 'EOF' > app/build.gradle.kts
-          plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
+          python3 -c '
+          import glob, os, re
+
+          files = glob.glob("prayano-android-kotlin-compos*")
+          if not files:
+              raise Exception("Source file not found!")
+
+          with open(files[0], "r", encoding="utf-8") as f:
+              content = f.read()
+
+          pattern = re.compile(r"=+\s*\nFILE:\s*(.+?)\s*\n=+\s*\n")
+          matches = list(pattern.finditer(content))
+
+          for i, m in enumerate(matches):
+              filepath = m.group(1).strip()
+              start = m.end()
+              end = matches[i+1].start() if i+1 < len(matches) else len(content)
+              file_content = content[start:end].strip() + "\n"
+              os.makedirs(os.path.dirname(filepath), exist_ok=True)
+              with open(filepath, "w", encoding="utf-8") as out:
+                  out.write(file_content)
+              print(f"Created: {filepath}")
+          '
+
+      - name: Setup Gradle Wrapper & Build Files if missing
+        run: |
+          if [ ! -f "settings.gradle.kts" ] && [ ! -f "settings.gradle" ]; then
+            cat << 'EOF' > settings.gradle.kts
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "Prayano"
+          include(":app")
+          EOF
+          fi
+
+          if [ ! -f "build.gradle.kts" ] && [ ! -f "build.gradle" ]; then
+            cat << 'EOF' > build.gradle.kts
+          plugins {
+              id("com.android.application") version "8.2.2" apply false
+              id("org.jetbrains.kotlin.android") version "1.9.22" apply false
+          }
+          EOF
+          fi
+
+          if [ ! -f "gradle.properties" ]; then
+            cat << 'EOF' > gradle.properties
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          kotlin.code.style=official
+          android.nonTransitiveRClass=true
+          EOF
+          fi
+
+          if [ ! -f "app/build.gradle.kts" ] && [ ! -f "app/build.gradle" ]; then
+            mkdir -p app
+            cat << 'EOF' > app/build.gradle.kts
+          plugins {
+              id("com.android.application")
+              id("org.jetbrains.kotlin.android")
+          }
           android {
               namespace = "com.prayano.app"
               compileSdk = 34
-              defaultConfig { applicationId = "com.prayano.app"; minSdk = 24; targetSdk = 34; versionCode = 1; versionName = "1.0" }
-              buildTypes { release { isMinifyEnabled = false } }
-              compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
-              kotlinOptions { jvmTarget = "17" }
-              buildFeatures { compose = true }
-              composeOptions { kotlinCompilerExtensionVersion = "1.5.8" }
+              defaultConfig {
+                  applicationId = "com.prayano.app"
+                  minSdk = 24
+                  targetSdk = 34
+                  versionCode = 1
+                  versionName = "1.0"
+              }
+              buildFeatures {
+                  compose = true
+              }
+              composeOptions {
+                  kotlinCompilerExtensionVersion = "1.5.8"
+              }
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
           }
           dependencies {
               implementation("androidx.core:core-ktx:1.12.0")
+              implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.7.0")
               implementation("androidx.activity:activity-compose:1.8.2")
               implementation(platform("androidx.compose:compose-bom:2024.02.00"))
               implementation("androidx.compose.ui:ui")
+              implementation("androidx.compose.ui:ui-graphics")
+              implementation("androidx.compose.ui:ui-tooling-preview")
               implementation("androidx.compose.material3:material3")
-              implementation("org.osmdroid:osmdroid-android:6.1.18")
+              implementation("androidx.compose.material:material-icons-extended")
+              implementation("androidx.navigation:navigation-compose:2.7.7")
           }
           EOF
-          cat << 'EOF' > app/src/main/AndroidManifest.xml
+          fi
+
+          if [ ! -f "app/src/main/AndroidManifest.xml" ]; then
+            mkdir -p app/src/main
+            cat << 'EOF' > app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://android.com">
               <uses-permission android:name="android.permission.INTERNET" />
-              <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-              <application android:label="Prayano" android:theme="@android:style/Theme.Material.Light.NoActionBar">
-                  <activity android:name=".MainActivity" android:exported="true">
-                      <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+              <application
+                  android:allowBackup="true"
+                  android:label="Prayano"
+                  android:supportsRtl="true"
+                  android:theme="@android:style/Theme.Material.Light.NoActionBar">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
                   </activity>
               </application>
           </manifest>
           EOF
-          cat << 'EOF' > app/src/main/java/com/prayano/app/MainActivity.kt
-          package com.prayano.app
-          import android.os.Bundle
-          import androidx.activity.ComponentActivity
-          import androidx.activity.compose.setContent
-          import androidx.compose.foundation.*
-          import androidx.compose.foundation.layout.*
-          import androidx.compose.foundation.shape.RoundedCornerShape
-          import androidx.compose.material3.*
-          import androidx.compose.runtime.*
-          import androidx.compose.ui.*
-          import androidx.compose.ui.graphics.Color
-          import androidx.compose.ui.text.font.FontWeight
-          import androidx.compose.ui.unit.*
-          import androidx.compose.ui.viewinterop.AndroidView
-          import org.osmdroid.config.Configuration
-          import org.osmdroid.tileprovider.tilesource.TileSourceFactory
-          import org.osmdroid.util.GeoPoint
-          import org.osmdroid.views.MapView
-          val PrayanoGreen = Color(0xFF00C853)
-          val DarkGreen = Color(0xFF1B5E20)
-          class MainActivity : ComponentActivity() {
-              override fun onCreate(savedInstanceState: Bundle?) {
-                  super.onCreate(savedInstanceState)
-                  Configuration.getInstance().userAgentValue = packageName
-                  setContent { MaterialTheme { PrayanoApp() } }
-              }
-          }
-          @Composable
-          fun PrayanoApp() {
-              var role by remember { mutableStateOf("select") }
-              var rideStatus by remember { mutableStateOf("idle") }
-              var selectedRide by remember { mutableStateOf("Bike") }
-              Column(Modifier.fillMaxSize()) {
-                  Row(Modifier.fillMaxWidth().background(DarkGreen).padding(12.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                      Text("PRAYANO", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
-                      Row {
-                          Button(onClick = { role = "customer" }, colors = ButtonDefaults.buttonColors(containerColor = if (role == "customer") PrayanoGreen else Color.Gray), contentPadding = PaddingValues(horizontal = 10.dp)) { Text("Customer", fontSize = 12.sp) }
-                          Spacer(Modifier.width(6.dp))
-                          Button(onClick = { role = "driver" }, colors = ButtonDefaults.buttonColors(containerColor = if (role == "driver") PrayanoGreen else Color.Gray), contentPadding = PaddingValues(horizontal = 10.dp)) { Text("Driver", fontSize = 12.sp) }
-                      }
-                  }
-                  if (role == "select") {
-                      Column(Modifier.fillMaxSize().background(PrayanoGreen).padding(24.dp), Arrangement.Center, Alignment.CenterHorizontally) {
-                          Text("Welcome to Prayano", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                          Spacer(Modifier.height(24.dp))
-                          Button(onClick = { role = "customer" }, colors = ButtonDefaults.buttonColors(containerColor = Color.White), modifier = Modifier.fillMaxWidth().height(54.dp)) { Text("Book a Ride (Customer)", color = DarkGreen, fontWeight = FontWeight.Bold, fontSize = 16.sp) }
-                          Spacer(Modifier.height(16.dp))
-                          Button(onClick = { role = "driver" }, colors = ButtonDefaults.buttonColors(containerColor = DarkGreen), modifier = Modifier.fillMaxWidth().height(54.dp)) { Text("Drive & Earn (Captain)", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp) }
-                      }
-                  } else if (role == "customer") {
-                      Box(Modifier.fillMaxSize()) {
-                          AndroidView(factory = { ctx -> MapView(ctx).apply { setTileSource(TileSourceFactory.MAPNIK); setMultiTouchControls(true); controller.setZoom(15.0); controller.setCenter(GeoPoint(16.5062, 80.6480)) } }, modifier = Modifier.fillMaxSize())
-                          Card(Modifier.fillMaxWidth().align(Alignment.BottomCenter), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                              Column(Modifier.padding(16.dp)) {
-                                  if (rideStatus == "idle") {
-                                      Text("Benz Circle ➔ PVP Square Mall", fontWeight = FontWeight.Bold, color = DarkGreen)
-                                      Spacer(Modifier.height(8.dp))
-                                      listOf(Triple("Bike", "₹45", "3m"), Triple("Auto", "₹85", "5m"), Triple("Cab", "₹150", "7m")).forEach { (n, p, e) ->
-                                          Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).border(2.dp, if (selectedRide == n) PrayanoGreen else Color.LightGray, RoundedCornerShape(8.dp)).clickable { selectedRide = n }.padding(10.dp), Arrangement.SpaceBetween) {
-                                              Text("$n ($e)", fontWeight = FontWeight.Bold); Text(p, color = DarkGreen, fontWeight = FontWeight.Bold)
-                                          }
-                                      }
-                                      Spacer(Modifier.height(10.dp))
-                                      Button(onClick = { rideStatus = "requested" }, colors = ButtonDefaults.buttonColors(containerColor = PrayanoGreen), modifier = Modifier.fillMaxWidth().height(48.dp)) { Text("Book Prayano $selectedRide", color = Color.White, fontWeight = FontWeight.Bold) }
-                                  } else if (rideStatus == "requested") {
-                                      Text("Searching for Captain... (Switch to Driver tab above to Accept!)", fontWeight = FontWeight.Bold, color = DarkGreen)
-                                      Spacer(Modifier.height(8.dp))
-                                      Button(onClick = { rideStatus = "idle" }, colors = ButtonDefaults.buttonColors(containerColor = Color.Red), modifier = Modifier.fillMaxWidth()) { Text("Cancel Request", color = Color.White) }
-                                  } else {
-                                      Text("Captain Accepted! Ramesh (AP 16 DB 4589)", fontWeight = FontWeight.Bold, color = DarkGreen, fontSize = 16.sp)
-                                      Text("OTP PIN: 4829", fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
-                                      Spacer(Modifier.height(8.dp))
-                                      Button(onClick = { rideStatus = "idle" }, colors = ButtonDefaults.buttonColors(containerColor = DarkGreen), modifier = Modifier.fillMaxWidth()) { Text("Complete Ride", color = Color.White) }
-                                  }
-                              }
-                          }
-                      }
-                  } else {
-                      Column(Modifier.fillMaxSize().padding(20.dp), Arrangement.Center, Alignment.CenterHorizontally) {
+          fi
+
+      - name: Generate Gradle Wrapper
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.5'
+
+      - name: Build Debug APK and Release AAB
+        run: |
+          gradle assembleDebug bundleRelease
+
+      - name: Upload APK and AAB Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Prayano-App-Files
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/bundle/release/*.aab
+            
