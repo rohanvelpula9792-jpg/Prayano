@@ -19,7 +19,7 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Unpack Combined Code File
+      - name: Unpack & Fix Combined Code File
         run: |
           python3 -c '
           import glob, os, re
@@ -39,6 +39,10 @@ jobs:
               start = m.end()
               end = matches[i+1].start() if i+1 < len(matches) else len(content)
               file_content = content[start:end].strip() + "\n"
+
+              if filepath.endswith(".kt") and ".sp" in file_content and "androidx.compose.ui.unit.sp" not in file_content:
+                  file_content = re.sub(r"(package\s+[^\n]+\n)", r"\1import androidx.compose.ui.unit.sp\n", file_content, count=1)
+
               os.makedirs(os.path.dirname(filepath), exist_ok=True)
               with open(filepath, "w", encoding="utf-8") as out:
                   out.write(file_content)
